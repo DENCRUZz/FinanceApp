@@ -1,0 +1,8 @@
+{
+  "appId": "app.gastos.rapido",
+  "appName": "Gastos",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never"
+  }
+}
