@@ -99,8 +99,12 @@ svg{display:block}
 .amtblock{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;height:94px;margin:8px 0;border:0;border-radius:20px;
   padding:0 20px;text-align:left;color:#fff;transition:background .18s}
 .amtblock.gasto{background:var(--red)} .amtblock.ingreso{background:var(--green)}
+.amtblock .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .amtblock .t{font-size:15px;font-weight:600;opacity:.88}
+.amtblock .expr{font-family:var(--num);font-size:15px;font-weight:600;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amtblock .a{font-family:var(--num);font-size:46px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap;overflow:hidden}
+.amtblock .a .cur{transition:opacity .18s}
+.amtblock.calc-active .a .cur{opacity:.42}
 .calc-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .calc-header .cell{height:50px}
 .pad{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,56px);gap:8px}
@@ -200,7 +204,7 @@ svg{display:block}
   <div class="grab"><button class="del" id="delBtn" hidden>Eliminar</button></div>
   <input class="note" id="note" placeholder="Notas" maxlength="80" autocomplete="off" enterkeyhint="done">
   <button class="amtblock gasto" id="amtBlock" aria-label="Cambiar entre gasto e ingreso">
-    <span class="t" id="amtType">Gasto</span><span class="a" id="amtVal">$0</span>
+    <span class="top"><span class="t" id="amtType">Gasto</span><span class="expr" id="amtExpr"></span></span><span class="a" id="amtVal"><span class="cur">$</span>0</span>
   </button>
   <!-- Categoría y fecha arriba de la calculadora -->
   <div class="calc-header">
@@ -395,33 +399,42 @@ function closeSheet() {
 }
 const cents = () => Math.round(parseFloat(draft.amt || '0') * 100) || 0;
 
-function fmtAmt(a) {
-  if (!a) return '$0';
+function fmtNum(a) {
+  if (!a) return '0';
   const neg = a.startsWith('-');
   const raw = neg ? a.slice(1) : a;
-  if (!raw || raw === '.') return (neg ? '-' : '') + '$0' + (raw === '.' ? '.' : '');
+  if (!raw || raw === '.') return (neg ? '-' : '') + '0' + (raw === '.' ? '.' : '');
   const [i, d] = raw.split('.');
   const num = Number(i || '0');
   const intPart = Number.isFinite(num) ? num.toLocaleString('en-US') : '0';
-  return (neg ? '-' : '') + '$' + intPart + (raw.includes('.') ? '.' + (d || '') : '');
+  return (neg ? '-' : '') + intPart + (raw.includes('.') ? '.' + (d || '') : '');
 }
+function fmtAmtHtml(a) {
+  const neg = a && a.startsWith('-');
+  const num = fmtNum(neg ? a.slice(1) : a);
+  return `${neg ? '-' : ''}<span class="cur">$</span>${num}`;
+}
+const opSym = op => ({ '/': '÷', '×': '×', '-': '−', '+': '+' }[op] || op);
 function renderSheet() {
+  const hasOp = calcOp !== null;
   const b = $('#amtBlock');
-  b.className = 'amtblock ' + draft.type;
+  b.className = 'amtblock ' + draft.type + (hasOp ? ' calc-active' : '');
   $('#amtType').textContent = draft.type === 'gasto' ? 'Gasto' : 'Ingreso';
-  $('#amtVal').textContent = fmtAmt(draft.amt);
+  $('#amtExpr').textContent = hasOp
+    ? `${fmtNum(fmtCalc(calcPrev))} ${opSym(calcOp)}${calcWait ? '' : ' ' + fmtNum(draft.amt)}`
+    : '';
+  $('#amtVal').innerHTML = fmtAmtHtml(draft.amt);
   $('#catTxt').textContent = draft.cat;
   $('#dateTxt').textContent = pillName(draft.date);
   $('#draftDate').value = draft.date;
 
   const btn = $('#enter');
-  const hasOp = calcOp !== null;
   btn.textContent = hasOp ? '=' : 'Enter';
   btn.classList.toggle('is-eq', hasOp);
   btn.disabled = hasOp ? false : cents() <= 0;
 
   document.querySelectorAll('#pad .k.op').forEach(el => {
-    el.classList.toggle('active', calcOp !== null && calcWait && el.dataset.k === calcOp);
+    el.classList.toggle('active', hasOp && calcWait && el.dataset.k === calcOp);
   });
 }
 
