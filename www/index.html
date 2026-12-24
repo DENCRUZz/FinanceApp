@@ -412,7 +412,6 @@ function renderSheet() {
   $('#catTxt').textContent = draft.cat;
   $('#dateTxt').textContent = pillName(draft.date);
   $('#draftDate').value = draft.date;
-  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x.dataset.pay === draft.pay));
   $('#enter').disabled = cents() <= 0;
 }
 
@@ -421,7 +420,6 @@ $('#scrim').onclick = closeSheet;
 $('#amtBlock').onclick = () => { draft.type = draft.type === 'gasto' ? 'ingreso' : 'gasto'; renderSheet(); };
 $('#note').addEventListener('input', e => { draft.note = e.target.value; });
 $('#note').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#seg').onclick = e => { const b = e.target.closest('button'); if (b) { draft.pay = b.dataset.pay; renderSheet(); } };
 $('#draftDate').addEventListener('click', e => openPicker(e.target));
 $('#draftDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; renderSheet(); } });
 
