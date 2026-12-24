@@ -169,6 +169,57 @@ svg{display:block}
 .dlg .s{background:var(--surface);box-shadow:0 0 0 1px var(--line) inset}
 .dlg .rm{width:100%;margin-top:6px;height:42px;border:0;background:none;color:var(--red);font-weight:600;font-size:15px}
 
+/* ---------- Tabs (Home / Presupuestos) ---------- */
+.tabs{display:flex;justify-content:center;gap:32px;border-bottom:1px solid var(--line);margin:0 20px;flex:none}
+.tab{position:relative;border:0;background:none;padding:10px 4px 12px;font-size:15px;font-weight:600;color:var(--muted);transition:color .18s}
+.tab.on{color:var(--ink)}
+.tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--ink);transform:scaleX(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.tab.on::after{transform:scaleX(1)}
+
+/* ---------- Presupuestos ---------- */
+.budgets-view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(120px + env(safe-area-inset-bottom))}
+.unassigned{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;
+  background:var(--surface);border:1px solid var(--line);margin-bottom:18px}
+.unassigned .u-l{display:flex;flex-direction:column;gap:2px}
+.unassigned .u-t{font-size:14px;font-weight:600;color:var(--ink)}
+.unassigned .u-s{font-size:12px;color:var(--muted)}
+.unassigned .u-v{font-family:var(--num);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--green)}
+.unassigned .u-v.neg{color:var(--red)}
+.bhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 10px}
+.bhead h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.015em}
+.bhead .bact{border:0;background:none;color:var(--ink);font-size:14px;font-weight:600;padding:6px 4px}
+.bcard{width:100%;border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:15px 16px;
+  margin-bottom:10px;text-align:left;display:flex;flex-direction:column;gap:10px;transition:transform .1s}
+.bcard:active{transform:scale(.99)}
+.bcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bcard-left{min-width:0;display:flex;flex-direction:column;gap:3px}
+.bcard-name{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard-cat{font-size:12px;color:var(--muted);font-weight:500}
+.bcard-right{flex:none;text-align:right;display:flex;flex-direction:column;gap:1px}
+.bcard-rem{font-family:var(--num);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--green);line-height:1.1}
+.bcard-rem.over{color:var(--red)}
+.bcard-lbl{font-size:11px;color:var(--muted);font-weight:500}
+.bbar{width:100%;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.bfill{height:100%;border-radius:999px;background:var(--green);transition:width .25s ease}
+.bfill.over{background:var(--red)}
+.bfoot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bcard-edit-acts{display:flex;gap:8px;padding-top:2px;border-top:1px solid var(--line)}
+.bcard-edit-acts button{flex:1;height:36px;border-radius:10px;border:0;font-size:13px;font-weight:600;background:var(--bg);color:var(--ink)}
+.bcard-edit-acts .brm-btn{color:var(--red)}
+.badd-inline{width:100%;height:48px;border-radius:16px;border:1.5px dashed var(--line);background:none;
+  color:var(--ink);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
+.badd-inline:active{background:var(--line)}
+
+/* Selector opcional de presupuesto en modal */
+.budget-row{margin-bottom:8px}
+.budget-row .cell{height:46px;width:100%}
+.cell select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:none;cursor:pointer}
+
+.dlg .field{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.dlg .field:first-of-type{margin-top:0}
+.dlg .field label{font-size:12px;font-weight:600;color:var(--muted);padding-left:4px}
+.dlg select{width:100%;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface);padding:0 16px;font-size:17px;color:inherit;outline:none;font-family:inherit}
+
 @media (max-height:700px){
   .pad{grid-template-rows:repeat(5,48px)} .amtblock{height:80px} .amtblock .a{font-size:40px}
   .balance{padding-top:16px}
@@ -187,8 +238,13 @@ svg{display:block}
     <div class="lbl">Balance</div>
     <div class="num" id="balance">$0.00</div>
   </section>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="home" role="tab" aria-selected="true" type="button">Home</button>
+    <button class="tab" data-tab="budgets" role="tab" aria-selected="false" type="button">Presupuestos</button>
+  </div>
   <div class="daybar" id="daybar"></div>
   <div class="list" id="list"></div>
+  <div class="budgets-view" id="budgetsView" hidden></div>
 
   <nav class="bar">
     <button class="circle" id="btnHist" aria-label="Historial"></button>
@@ -213,6 +269,9 @@ svg{display:block}
   <div class="calc-header">
     <button class="cell" id="catBtn" type="button"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
     <div class="cell"><span class="l">Fecha</span><span class="v"><span id="dateTxt">Hoy</span></span><input type="date" id="draftDate" aria-label="Fecha del movimiento"></div>
+  </div>
+  <div class="budget-row" id="budgetRow" hidden>
+    <div class="cell"><span class="l">Presupuesto</span><span class="v"><span id="budgetTxt">Ninguno</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><select id="draftBudget" aria-label="Presupuesto del movimiento"></select></div>
   </div>
 
   <div class="pad" id="pad">
@@ -259,6 +318,23 @@ svg{display:block}
   <div class="acts"><button class="s" id="wCancel">Cancelar</button><button class="p" id="wSave">Crear</button></div>
   <button class="rm" id="wRm" hidden>Eliminar cartera</button>
 </section>
+<section class="dlg" id="bDlg" aria-label="Presupuesto">
+  <h3 id="bTitle">Nuevo presupuesto</h3>
+  <div class="field">
+    <label for="bName">Nombre</label>
+    <input id="bName" placeholder="Ej. Ahorros, Fitness, Comida" maxlength="24" autocomplete="off" enterkeyhint="next">
+  </div>
+  <div class="field">
+    <label for="bAmt">Cantidad asignada</label>
+    <input id="bAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" enterkeyhint="done">
+  </div>
+  <div class="field">
+    <label for="bCat">Categoría vinculada (opcional)</label>
+    <select id="bCat"></select>
+  </div>
+  <div class="acts"><button class="s" id="bCancel" type="button">Cancelar</button><button class="p" id="bSave" type="button">Crear</button></div>
+  <button class="rm" id="bRm" type="button" hidden>Eliminar presupuesto</button>
+</section>
 
 <script>
 (() => {
@@ -278,7 +354,7 @@ $('#catClose').innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 18, 2.4);
 $('#addOpen').innerHTML = svg('<path d="M12 5v14M5 12h14"/>', 18, 2.6) + '<span>Nueva categoría</span>';
 
 /* ---------- Datos (todo en el dispositivo) ---------- */
-let S = { records: [], cats: DEF_CATS.slice(), lastCat: 'Comida', lastPay: 'efectivo', wallets: [], wallet: null };
+let S = { records: [], cats: DEF_CATS.slice(), lastCat: 'Comida', lastPay: 'efectivo', wallets: [], wallet: null, budgets: [] };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { const p = JSON.parse(raw); S = Object.assign(S, p); }
@@ -288,6 +364,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 (function migrate() {
   if (!Array.isArray(S.wallets) || !S.wallets.length) S.wallets = [{ id: 'w1', name: 'Cartera 1' }];
   if (!S.wallets.some(w => w.id === S.wallet)) S.wallet = S.wallets[0].id;
+  if (!Array.isArray(S.budgets)) S.budgets = [];
   S.records.forEach(r => { if (!S.wallets.some(w => w.id === r.wallet)) r.wallet = S.wallets[0].id; });
   save();
 })();
@@ -314,6 +391,8 @@ const signed = r => r.type === 'gasto' ? -r.cents : r.cents;
 /* ---------- Pantalla principal ---------- */
 let view = { date: today() };
 let lastToday = today();
+let activeTab = 'home';
+let bEditMode = false;
 
 function rowHtml(r, bal) {
   const sub = r.note || '';
@@ -348,6 +427,7 @@ function renderHome() {
 
   $('#pillTxt').textContent = pillName(view.date);
   $('#viewDate').value = view.date;
+  renderBudgets();
 }
 
 /* ---------- Historial ---------- */
@@ -390,10 +470,10 @@ let draft = null;
 function openSheet(id) {
   const rec = id && S.records.find(r => r.id === id);
   if (rec) {
-    draft = { id: rec.id, ts: rec.ts, type: rec.type, amt: (rec.cents / 100).toFixed(2).replace(/\.?0+$/, ''), note: rec.note, cat: rec.cat, date: rec.date, pay: rec.pay, wallet: rec.wallet };
+    draft = { id: rec.id, ts: rec.ts, type: rec.type, amt: (rec.cents / 100).toFixed(2).replace(/\.?0+$/, ''), note: rec.note, cat: rec.cat, date: rec.date, pay: rec.pay, wallet: rec.wallet, budget: rec.budget || '' };
     if (!S.cats.includes(rec.cat)) S.cats.push(rec.cat);
   } else {
-    draft = { id: null, type: 'gasto', amt: '', note: '', cat: S.cats.includes(S.lastCat) ? S.lastCat : S.cats[0], date: view.date, pay: S.lastPay || 'efectivo', wallet: S.wallet };
+    draft = { id: null, type: 'gasto', amt: '', note: '', cat: S.cats.includes(S.lastCat) ? S.lastCat : S.cats[0], date: view.date, pay: S.lastPay || 'efectivo', wallet: S.wallet, budget: '' };
   }
   $('#note').value = draft.note;
   $('#delBtn').hidden = !rec;
@@ -441,6 +521,21 @@ function renderSheet() {
   $('#dateTxt').textContent = pillName(draft.date);
   $('#draftDate').value = draft.date;
 
+  const showBudget = draft.type === 'gasto' && S.budgets.length > 0;
+  $('#budgetRow').hidden = !showBudget;
+  if (showBudget) {
+    const linked = S.budgets.find(b => b.cat && b.cat === draft.cat);
+    const autoLabel = linked ? `Auto (${linked.name})` : 'Ninguno';
+    const sel = $('#draftBudget');
+    sel.innerHTML = `<option value="">${esc(autoLabel)}</option>` +
+      S.budgets.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    const valid = S.budgets.some(b => b.id === draft.budget);
+    if (!valid) draft.budget = '';
+    sel.value = draft.budget;
+    const chosen = S.budgets.find(b => b.id === draft.budget);
+    $('#budgetTxt').textContent = chosen ? chosen.name : autoLabel;
+  }
+
   const btn = $('#enter');
   btn.textContent = hasOp ? '=' : 'Enter';
   btn.classList.toggle('is-eq', hasOp);
@@ -458,6 +553,7 @@ $('#note').addEventListener('input', e => { draft.note = e.target.value; });
 $('#note').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#draftDate').addEventListener('click', e => openPicker(e.target));
 $('#draftDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; renderSheet(); } });
+$('#draftBudget').addEventListener('change', e => { if (draft) { draft.budget = e.target.value; renderSheet(); } });
 
 /* Calculadora */
 let calcPrev = null, calcOp = null, calcWait = false;
@@ -576,6 +672,7 @@ $('#enter').onclick = () => {
   if (calcOp !== null) { press('='); return; }
   const c = cents(); if (c <= 0) return;
   const rec = { id: draft.id || uid(), ts: draft.ts || Date.now(), type: draft.type, cents: c, note: draft.note.trim(), cat: draft.cat, date: draft.date, pay: draft.pay, wallet: draft.wallet };
+  if (draft.type === 'gasto' && draft.budget) rec.budget = draft.budget;
   const i = S.records.findIndex(r => r.id === rec.id);
   if (i >= 0) S.records[i] = rec; else S.records.push(rec);
   S.lastCat = rec.cat; S.lastPay = rec.pay;
@@ -649,6 +746,7 @@ function openWDlg(id) {
   setTimeout(() => $('#wName').focus(), 220);
 }
 function closeWDlg() { $('#wName').blur(); $('#scrim2').classList.remove('on'); $('#wDlg').classList.remove('on'); }
+function closeDlgs() { closeWDlg(); closeBDlg(); }
 function saveWallet() {
   const name = $('#wName').value.trim().replace(/\s+/g, ' ');
   if (!name) return closeWDlg();
@@ -659,7 +757,7 @@ function saveWallet() {
 $('#wAdd').onclick = () => openWDlg(null);
 $('#wSave').onclick = saveWallet;
 $('#wCancel').onclick = closeWDlg;
-$('#scrim2').onclick = closeWDlg;
+$('#scrim2').onclick = closeDlgs;
 $('#wName').addEventListener('keydown', e => { if (e.key === 'Enter') saveWallet(); });
 $('#wRm').onclick = () => {
   const n = S.records.filter(r => r.wallet === wEdit).length;
@@ -672,6 +770,160 @@ $('#wRm').onclick = () => {
   S.wallets = S.wallets.filter(w => w.id !== wEdit);
   S.wallet = S.wallets[0].id;
   save(); closeWDlg(); renderHome(); centerWallet();
+};
+
+/* ---------- Tabs ---------- */
+function switchTab(tab) {
+  activeTab = tab;
+  if (tab !== 'budgets') bEditMode = false;
+  document.querySelectorAll('.tab').forEach(t => {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $('#daybar').hidden = tab !== 'home';
+  $('#list').hidden = tab !== 'home';
+  $('#budgetsView').hidden = tab !== 'budgets';
+  if (tab === 'budgets') renderBudgets();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
+
+/* ---------- Presupuestos globales ---------- */
+function budgetStats() {
+  const validIds = new Set(S.budgets.map(b => b.id));
+  const byCat = {};
+  S.budgets.forEach(b => { if (b.cat && !byCat[b.cat]) byCat[b.cat] = b.id; });
+  const spent = {};
+  S.budgets.forEach(b => spent[b.id] = 0);
+  S.records.forEach(r => {
+    if (r.type !== 'gasto') return;
+    const bid = (r.budget && validIds.has(r.budget)) ? r.budget : (byCat[r.cat] || null);
+    if (bid) spent[bid] += r.cents;
+  });
+  const totalBal = S.records.reduce((a, r) => a + signed(r), 0);
+  const reserved = S.budgets.reduce((a, b) => a + Math.max(0, b.cents - (spent[b.id] || 0)), 0);
+  return { spent, totalBal, unassigned: totalBal - reserved };
+}
+function renderBudgets() {
+  const el = $('#budgetsView');
+  if (!el) return;
+  const { spent, totalBal, unassigned } = budgetStats();
+  const hasBudgets = S.budgets.length > 0;
+  if (!hasBudgets) bEditMode = false;
+  const actionLabel = hasBudgets ? (bEditMode ? 'Listo' : 'Editar') : 'Nuevo presupuesto';
+  const cards = hasBudgets ? S.budgets.map(b => {
+    const sp = spent[b.id] || 0;
+    const rem = b.cents - sp;
+    const over = rem < 0;
+    const pct = b.cents > 0 ? Math.min(100, Math.round((sp / b.cents) * 100)) : (sp > 0 ? 100 : 0);
+    const editRow = bEditMode
+      ? `<div class="bcard-edit-acts"><button type="button" data-bedit="${b.id}">Editar</button><button type="button" class="brm-btn" data-bdel="${b.id}">Quitar</button></div>`
+      : '';
+    return `<div class="bcard" data-bid="${b.id}" role="button" tabindex="0">
+      <div class="bcard-top">
+        <div class="bcard-left">
+          <div class="bcard-name">${esc(b.name)}</div>
+          ${b.cat ? `<div class="bcard-cat">Categoría: ${esc(b.cat)}</div>` : ''}
+        </div>
+        <div class="bcard-right">
+          <div class="bcard-rem${over ? ' over' : ''}">${money(rem)}</div>
+          <div class="bcard-lbl">${over ? 'excedido' : 'restante'}</div>
+        </div>
+      </div>
+      <div class="bbar"><div class="bfill${over ? ' over' : ''}" style="width:${pct}%"></div></div>
+      <div class="bfoot"><span>Gastado ${money(sp)}</span><span>Asignado ${money(b.cents)}</span></div>
+      ${editRow}
+    </div>`;
+  }).join('') : `<div class="empty">Aún no tienes presupuestos.<br>Toca "Nuevo presupuesto" para asignar tu dinero.</div>`;
+
+  const addMore = hasBudgets && bEditMode
+    ? `<button class="badd-inline" id="bAddInline" type="button">+ Nuevo presupuesto</button>`
+    : '';
+
+  el.innerHTML = `<div class="unassigned">
+      <div class="u-l"><span class="u-t">Sin asignar</span><span class="u-s">Todas las carteras · Total ${money(totalBal)}</span></div>
+      <div class="u-v${unassigned < 0 ? ' neg' : ''}">${money(unassigned)}</div>
+    </div>
+    <div class="bhead"><h3>Presupuestos</h3><button class="bact" id="bHeaderAct" type="button">${actionLabel}</button></div>
+    ${cards}${addMore}`;
+
+  $('#bHeaderAct').onclick = () => {
+    if (!S.budgets.length) return openBDlg(null);
+    bEditMode = !bEditMode;
+    renderBudgets();
+  };
+  const inlineAdd = $('#bAddInline');
+  if (inlineAdd) inlineAdd.onclick = () => openBDlg(null);
+}
+$('#budgetsView').onclick = e => {
+  const rmBtn = e.target.closest('[data-bdel]');
+  if (rmBtn) {
+    e.stopPropagation();
+    const id = rmBtn.dataset.bdel;
+    if (rmBtn.dataset.armed === '1') {
+      deleteBudget(id);
+    } else {
+      rmBtn.dataset.armed = '1';
+      rmBtn.textContent = '¿Seguro?';
+      setTimeout(() => { if (rmBtn.isConnected) { rmBtn.dataset.armed = ''; rmBtn.textContent = 'Quitar'; } }, 2500);
+    }
+    return;
+  }
+  const edBtn = e.target.closest('[data-bedit]');
+  if (edBtn) { e.stopPropagation(); return openBDlg(edBtn.dataset.bedit); }
+  const card = e.target.closest('.bcard');
+  if (card) openBDlg(card.dataset.bid);
+};
+
+let bEdit = null, bDelArmed = false;
+function openBDlg(id) {
+  const b = id && S.budgets.find(x => x.id === id);
+  bEdit = b ? b.id : null; bDelArmed = false;
+  $('#bTitle').textContent = b ? 'Editar presupuesto' : 'Nuevo presupuesto';
+  $('#bSave').textContent = b ? 'Guardar' : 'Crear';
+  $('#bName').value = b ? b.name : '';
+  $('#bAmt').value = b ? (b.cents / 100).toFixed(2).replace(/\.?0+$/, '') : '';
+  const cats = b && b.cat && !S.cats.includes(b.cat) ? [...S.cats, b.cat] : S.cats;
+  $('#bCat').innerHTML = `<option value="">Ninguna</option>` +
+    cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('#bCat').value = b && b.cat ? b.cat : '';
+  $('#bRm').hidden = !b;
+  $('#bRm').textContent = 'Eliminar presupuesto';
+  $('#scrim2').classList.add('on'); $('#bDlg').classList.add('on');
+  setTimeout(() => $('#bName').focus(), 220);
+}
+function closeBDlg() { $('#bName').blur(); $('#bAmt').blur(); $('#scrim2').classList.remove('on'); $('#bDlg').classList.remove('on'); }
+function deleteBudget(id) {
+  S.budgets = S.budgets.filter(x => x.id !== id);
+  S.records.forEach(r => { if (r.budget === id) delete r.budget; });
+  if (!S.budgets.length) bEditMode = false;
+  save(); renderBudgets();
+}
+function saveBudget() {
+  const name = $('#bName').value.trim().replace(/\s+/g, ' ');
+  const amtCents = Math.round((parseFloat($('#bAmt').value) || 0) * 100);
+  const cat = $('#bCat').value || null;
+  if (!name || amtCents <= 0) return;
+  if (bEdit) {
+    const b = S.budgets.find(x => x.id === bEdit);
+    if (b) { b.name = name; b.cents = amtCents; b.cat = cat; }
+  } else {
+    S.budgets.push({ id: uid(), name, cents: amtCents, cat });
+  }
+  save(); closeBDlg(); renderBudgets();
+}
+$('#bSave').onclick = saveBudget;
+$('#bCancel').onclick = closeBDlg;
+$('#bName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bAmt').focus(); });
+$('#bAmt').addEventListener('keydown', e => { if (e.key === 'Enter') saveBudget(); });
+$('#bRm').onclick = () => {
+  if (!bDelArmed) {
+    bDelArmed = true;
+    $('#bRm').textContent = 'Toca otra vez (no borra registros)';
+    return;
+  }
+  deleteBudget(bEdit);
+  closeBDlg();
 };
 
 /* ---------- Arranque ---------- */
