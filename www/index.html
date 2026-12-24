@@ -171,13 +171,43 @@ svg{display:block}
   <button class="amtblock gasto" id="amtBlock" aria-label="Cambiar entre gasto e ingreso">
     <span class="t" id="amtType">Gasto</span><span class="a" id="amtVal">$0</span>
   </button>
-  <div class="pad" id="pad">
-    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button>
-    <button class="cell" id="catBtn"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
-    <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button>
+  <!-- Calculator header: category and date above calculator -->
+  <div class="calc-header">
+    <button class="catBtn" id="catBtn"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
     <div class="cell"><span class="l">Fecha</span><span class="v"><span id="dateTxt">Hoy</span></span><input type="date" id="draftDate" aria-label="Fecha del movimiento"></div>
-    <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
-    <div class="seg" id="seg"><button data-pay="efectivo">Efectivo</button><button data-pay="tarjeta">Tarjeta</button></div>
+  </div>
+
+  <div class="pad" id="pad" style="grid-template-rows: repeat(5, 56px);">
+    <!-- Row 1: AC, %, / -->
+    <button class="k" data-k="ac">AC</button>
+    <button class="k" data-k="%">%</button>
+    <button class="k" data-k="/">/</button>
+    
+    
+    <!-- Row 2: 7, 8, 9, × (× on the right) -->
+    <button class="k" data-k="7">7</button>
+    <button class="k" data-k="8">8</button>
+    <button class="k" data-k="9">9</button>
+    <button class="k" data-k="x">×</button>
+    
+    <!-- Row 3: 4, 5, 6, - (- on the right) -->
+    <button class="k" data-k="4">4</button>
+    <button class="k" data-k="5">5</button>
+    <button class="k" data-k="6">6</button>
+    <button class="k" data-k="-">-</button>
+    
+    <!-- Row 4: 1, 2, 3, + (+ on the right) -->
+    <button class="k" data-k="1">1</button>
+    <button class="k" data-k="2">2</button>
+    <button class="k" data-k="3">3</button>
+    <button class="k" data-k="+">+</button>
+    
+    <!-- Row 5: 0 and = (= appears after operation, changes to Enter) -->
+    <button class="k" data-k="0">0</button>
+    <button class="k" data-k="=" id="equals">=</button>
+    
+    <button class="k" data-k="4">4</button>
+    
     <button class="k" data-k=".">.</button><button class="k" data-k="0">0</button>
     <button class="k" data-k="del" id="delKey" aria-label="Borrar"></button>
     <button class="enter" id="enter" disabled>Enter</button>
@@ -349,24 +379,128 @@ $('#seg').onclick = e => { const b = e.target.closest('button'); if (b) { draft.
 $('#draftDate').addEventListener('click', e => openPicker(e.target));
 $('#draftDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; renderSheet(); } });
 
-/* Teclado numérico */
+/* Calculadora */
+let firstOperand = null, operator = null, secondOperand = null, equationEntered = false;
+
 function press(k) {
-  let a = draft.amt;
-  if (k === 'del') a = a.slice(0, -1);
-  else if (k === '.') { if (a.includes('.')) return; a = (a || '0') + '.'; }
-  else {
-    if (a.includes('.')) { if (a.split('.')[1].length >= 2) return; }
-    else if (a.length >= 8) return;
-    a = a === '0' ? k : a + k;
+  const $enter = $('#enter');
+  const $equals = $('#equals');
+  
+  if (k === 'ac') {
+    firstOperand = null; operator = null; secondOperand = null; equationEntered = false;
+    draft.amt = '0';
+    $equals.textContent = '=';
+    $enter.disabled = true;
+    renderSheet();
+    return;
   }
-  draft.amt = a; renderSheet();
+  
+  if (k === '%') {
+    if (draft.amt && draft.amt !== '0') {
+      draft.amt = String(Number(draft.amt) / 100);
+    }
+    renderSheet();
+    return;
+  }
+  
+  if (k === 'del') {
+    let a = draft.amt;
+    a = a.slice(0, -1);
+    draft.amt = a || '0';
+    renderSheet();
+    return;
+  }
+  
+  if (k === '.') {
+    if (draft.amt.includes('.')) return;
+    draft.amt = (draft.amt || '0') + '.';
+    renderSheet();
+    return;
+  }
+  
+  if (k === '=') {
+    if (operator && firstOperand !== null && draft.amt) {
+      const prev = parseFloat(firstOperand);
+      const current = parseFloat(draft.amt);
+      let result;
+      switch (operator) {
+        case '+': result = prev + current; break;
+        case '-': result = prev - current; break;
+        case '×': result = prev * current; break;
+        case '/': result = current !== 0 ? prev / current : 0; break;
+        default: result = current;
+      }
+      draft.amt = String(result);
+      $enter.textContent = 'Enter';
+      $enter.disabled = false;
+      operator = null; firstOperand = null; secondOperand = null;
+      equationEntered = true;
+      renderSheet();
+    }
+    return;
+  }
+  
+  // Operator keys: /, ×, -, +
+  const operatorMap = { '/': '/', '×': '×', '-': '-', '+': '+' };
+  if (operatorMap[k]) {
+    if (firstOperand === null) {
+      firstOperand = draft.amt;
+    } else if (!equationEntered) {
+      const current = parseFloat(draft.amt);
+      const prev = parseFloat(firstOperand);
+      let result;
+      switch (operator) {
+        case '+': result = prev + current; break;
+        case '-': result = prev - current; break;
+        case '×': result = prev * current; break;
+        case '/': result = current !== 0 ? prev / current : 0; break;
+      }
+      draft.amt = String(result);
+      firstOperand = String(result);
+    }
+    operator = operatorMap[k];
+    secondOperand = null;
+    equationEntered = false;
+    $equals.textContent = '=';
+    $enter.disabled = false;
+    renderSheet();
+    return;
+  }
+  
+  // Number keys 0-9
+  if (/^[0-9]$/.test(k)) {
+    if (draft.amt === '0' || equationEntered) {
+      draft.amt = k;
+    } else {
+      draft.amt = draft.amt + k;
+      if (draft.amt.length > 10) draft.amt = draft.amt.slice(0, 10);
+    }
+    equationEntered = false;
+    $enter.disabled = false;
+    renderSheet();
+    return;
+  }
 }
+
 let holdTimer = null, held = false;
 $('#pad').addEventListener('click', e => {
   const k = e.target.closest('.k'); if (!k) return;
   if (k.dataset.k === 'del' && held) { held = false; return; }
   press(k.dataset.k);
 });
+const delKey = $('#delKey');
+delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; draft.amt = ''; renderSheet(); }, 450); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => delKey.addEventListener(ev, () => clearTimeout(holdTimer)));
+
+/* Guardar / eliminar */
+$('#enter').onclick = () => {
+  const c = cents(); if (c <= 0) return;
+  const rec = { id: draft.id || uid(), ts: draft.ts || Date.now(), type: draft.type, cents: c, note: draft.note.trim(), cat: draft.cat, date: draft.date, pay: draft.pay };
+  const i = S.records.findIndex(r => r.id === rec.id);
+  if (i >= 0) S.records[i] = rec; else S.records.push(rec);
+  S.lastCat = rec.cat; S.lastPay = rec.pay;
+  save(); view.date = rec.date; closeSheet(); renderHome(); if (histOpen()) renderHist();
+};
 const delKey = $('#delKey');
 delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; draft.amt = ''; renderSheet(); }, 450); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => delKey.addEventListener(ev, () => clearTimeout(holdTimer)));
