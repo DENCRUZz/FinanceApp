@@ -318,7 +318,7 @@ let lastToday = today();
 function rowHtml(r, bal) {
   const sub = r.note || '';
   const right = bal !== undefined
-    ? `<div class="right"><div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div><div class="run${bal < 0 ? ' neg' : ''}">Bal. ${money(bal)}</div></div>`
+    ? `<div class="right"><div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div><div class="run${bal < 0 ? ' neg' : ''}">${money(bal)}</div></div>`
     : `<div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div>`;
   return `<button class="row" data-id="${r.id}"><i class="dot ${r.type}"></i>
     <div class="mid"><div class="cat">${esc(r.cat)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>
