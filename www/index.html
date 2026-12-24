@@ -101,19 +101,24 @@ svg{display:block}
 .amtblock.gasto{background:var(--red)} .amtblock.ingreso{background:var(--green)}
 .amtblock .t{font-size:15px;font-weight:600;opacity:.88}
 .amtblock .a{font-family:var(--num);font-size:46px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap;overflow:hidden}
-.pad{position:relative;display:grid;grid-template-columns:repeat(3,1fr) 1.5fr;grid-template-rows:repeat(4,56px);gap:8px}
+.calc-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.calc-header .cell{height:50px}
+.pad{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,56px);gap:8px}
 .k{border:0;border-radius:16px;background:var(--key);box-shadow:0 0 0 1px var(--line) inset;font-family:var(--num);font-size:25px;font-weight:600;
-  display:grid;place-items:center;transition:transform .08s,background .08s}
+  display:grid;place-items:center;transition:transform .08s,background .08s,color .08s}
 .k:active{transform:scale(.94);background:var(--line)}
+.k.fn{background:var(--surface);color:var(--ink);font-size:20px}
+.k.op{background:#ff9f0a;color:#fff;box-shadow:none;font-size:28px;font-weight:500}
+.k.op:active{background:#e08900}
+.k.op.active{background:var(--surface);color:#ff9f0a;box-shadow:0 0 0 2px #ff9f0a inset}
+.k.zero{grid-column:span 2}
 .cell{position:relative;border:0;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line) inset;
   display:flex;flex-direction:column;justify-content:center;padding:0 12px;text-align:left;overflow:hidden;min-width:0}
 .cell .l{font-size:11px;color:var(--muted);font-weight:500;line-height:1.2}
 .cell .v{font-size:15px;font-weight:600;line-height:1.25;display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap}
 .cell .v span{overflow:hidden;text-overflow:ellipsis}
-.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:2px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line) inset}
-.seg button{border:0;border-radius:12px;background:none;font-size:11.5px;font-weight:600;color:var(--muted);padding:0;transition:background .18s,color .18s}
-.seg button.on{background:var(--ink);color:var(--ink-inv)}
-.enter{border:0;border-radius:16px;font-size:18px;font-weight:700;background:var(--ink);color:var(--ink-inv);transition:opacity .15s,transform .08s}
+.enter{border:0;border-radius:16px;font-size:18px;font-weight:700;background:var(--ink);color:var(--ink-inv);transition:opacity .15s,transform .08s,background .15s,color .15s}
+.enter.is-eq{background:#ff9f0a;color:#fff;font-size:28px;font-weight:500}
 .enter:active{transform:scale(.96)}
 .enter:disabled{background:var(--line);color:var(--muted);transform:none}
 
@@ -158,7 +163,7 @@ svg{display:block}
 .dlg .rm{width:100%;margin-top:6px;height:42px;border:0;background:none;color:var(--red);font-weight:600;font-size:15px}
 
 @media (max-height:700px){
-  .pad{grid-template-rows:repeat(4,50px)} .amtblock{height:80px} .amtblock .a{font-size:40px}
+  .pad{grid-template-rows:repeat(5,48px)} .amtblock{height:80px} .amtblock .a{font-size:40px}
   .balance{padding-top:16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -197,46 +202,36 @@ svg{display:block}
   <button class="amtblock gasto" id="amtBlock" aria-label="Cambiar entre gasto e ingreso">
     <span class="t" id="amtType">Gasto</span><span class="a" id="amtVal">$0</span>
   </button>
-  <!-- Calculator header: category and date above calculator -->
+  <!-- Categoría y fecha arriba de la calculadora -->
   <div class="calc-header">
-    <button class="catBtn" id="catBtn"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
+    <button class="cell" id="catBtn" type="button"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
     <div class="cell"><span class="l">Fecha</span><span class="v"><span id="dateTxt">Hoy</span></span><input type="date" id="draftDate" aria-label="Fecha del movimiento"></div>
   </div>
 
-  <div class="pad" id="pad" style="grid-template-rows: repeat(5, 56px);">
-    <!-- Row 1: AC, %, / -->
-    <button class="k" data-k="ac">AC</button>
-    <button class="k" data-k="%">%</button>
-    <button class="k" data-k="/">/</button>
-    
-    
-    <!-- Row 2: 7, 8, 9, × (× on the right) -->
-    <button class="k" data-k="7">7</button>
-    <button class="k" data-k="8">8</button>
-    <button class="k" data-k="9">9</button>
-    <button class="k" data-k="x">×</button>
-    
-    <!-- Row 3: 4, 5, 6, - (- on the right) -->
-    <button class="k" data-k="4">4</button>
-    <button class="k" data-k="5">5</button>
-    <button class="k" data-k="6">6</button>
-    <button class="k" data-k="-">-</button>
-    
-    <!-- Row 4: 1, 2, 3, + (+ on the right) -->
-    <button class="k" data-k="1">1</button>
-    <button class="k" data-k="2">2</button>
-    <button class="k" data-k="3">3</button>
-    <button class="k" data-k="+">+</button>
-    
-    <!-- Row 5: 0 and = (= appears after operation, changes to Enter) -->
-    <button class="k" data-k="0">0</button>
-    <button class="k" data-k="=" id="equals">=</button>
-    
-    <button class="k" data-k="4">4</button>
-    
-    <button class="k" data-k=".">.</button><button class="k" data-k="0">0</button>
-    <button class="k" data-k="del" id="delKey" aria-label="Borrar"></button>
-    <button class="enter" id="enter" disabled>Enter</button>
+  <div class="pad" id="pad">
+    <button class="k fn" data-k="del" id="delKey" type="button" aria-label="Borrar"></button>
+    <button class="k fn" data-k="ac" type="button">AC</button>
+    <button class="k fn" data-k="%" type="button">%</button>
+    <button class="k op" data-k="/" type="button" aria-label="Dividir">÷</button>
+
+    <button class="k" data-k="7" type="button">7</button>
+    <button class="k" data-k="8" type="button">8</button>
+    <button class="k" data-k="9" type="button">9</button>
+    <button class="k op" data-k="×" type="button" aria-label="Multiplicar">×</button>
+
+    <button class="k" data-k="4" type="button">4</button>
+    <button class="k" data-k="5" type="button">5</button>
+    <button class="k" data-k="6" type="button">6</button>
+    <button class="k op" data-k="-" type="button" aria-label="Restar">−</button>
+
+    <button class="k" data-k="1" type="button">1</button>
+    <button class="k" data-k="2" type="button">2</button>
+    <button class="k" data-k="3" type="button">3</button>
+    <button class="k op" data-k="+" type="button" aria-label="Sumar">+</button>
+
+    <button class="k zero" data-k="0" type="button">0</button>
+    <button class="k" data-k="." type="button">.</button>
+    <button class="enter" id="enter" type="button" disabled>Enter</button>
 
     <div class="catpanel" id="catPanel">
       <div class="hd"><span>Categoría</span><button id="catClose" aria-label="Cerrar"></button></div>
@@ -314,9 +309,9 @@ let view = { date: today() };
 let lastToday = today();
 
 function rowHtml(r) {
-  const sub = [r.note, r.pay === 'tarjeta' ? 'Tarjeta' : 'Efectivo'].filter(Boolean).join(' · ');
+  const sub = r.note || '';
   return `<button class="row" data-id="${r.id}"><i class="dot ${r.type}"></i>
-    <div class="mid"><div class="cat">${esc(r.cat)}</div><div class="sub">${esc(sub)}</div></div>
+    <div class="mid"><div class="cat">${esc(r.cat)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>
     <div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div></button>`;
 }
 
@@ -386,13 +381,14 @@ function openSheet(id) {
   $('#note').value = draft.note;
   $('#delBtn').hidden = !rec;
   $('#delBtn').textContent = 'Eliminar';
+  resetCalc();
   closeCats();
   renderSheet();
   $('#scrim').classList.add('on');
   $('#sheet').classList.add('on');
 }
 function closeSheet() {
-  $('#note').blur(); closeCats();
+  $('#note').blur(); closeCats(); resetCalc();
   $('#scrim').classList.remove('on');
   $('#sheet').classList.remove('on');
   draft = null;
@@ -401,8 +397,13 @@ const cents = () => Math.round(parseFloat(draft.amt || '0') * 100) || 0;
 
 function fmtAmt(a) {
   if (!a) return '$0';
-  const [i, d] = a.split('.');
-  return '$' + Number(i).toLocaleString('en-US') + (a.includes('.') ? '.' + (d || '') : '');
+  const neg = a.startsWith('-');
+  const raw = neg ? a.slice(1) : a;
+  if (!raw || raw === '.') return (neg ? '-' : '') + '$0' + (raw === '.' ? '.' : '');
+  const [i, d] = raw.split('.');
+  const num = Number(i || '0');
+  const intPart = Number.isFinite(num) ? num.toLocaleString('en-US') : '0';
+  return (neg ? '-' : '') + '$' + intPart + (raw.includes('.') ? '.' + (d || '') : '');
 }
 function renderSheet() {
   const b = $('#amtBlock');
@@ -412,7 +413,16 @@ function renderSheet() {
   $('#catTxt').textContent = draft.cat;
   $('#dateTxt').textContent = pillName(draft.date);
   $('#draftDate').value = draft.date;
-  $('#enter').disabled = cents() <= 0;
+
+  const btn = $('#enter');
+  const hasOp = calcOp !== null;
+  btn.textContent = hasOp ? '=' : 'Enter';
+  btn.classList.toggle('is-eq', hasOp);
+  btn.disabled = hasOp ? false : cents() <= 0;
+
+  document.querySelectorAll('#pad .k.op').forEach(el => {
+    el.classList.toggle('active', calcOp !== null && calcWait && el.dataset.k === calcOp);
+  });
 }
 
 $('#btnAdd').onclick = () => openSheet();
@@ -424,105 +434,104 @@ $('#draftDate').addEventListener('click', e => openPicker(e.target));
 $('#draftDate').addEventListener('change', e => { if (e.target.value) { draft.date = e.target.value; renderSheet(); } });
 
 /* Calculadora */
-let firstOperand = null, operator = null, secondOperand = null, equationEntered = false;
+let calcPrev = null, calcOp = null, calcWait = false;
+function resetCalc() { calcPrev = null; calcOp = null; calcWait = false; }
+function fmtCalc(n) {
+  if (!Number.isFinite(n) || Math.abs(n) < 1e-12) return '0';
+  const rounded = Math.round(n * 1e10) / 1e10;
+  return String(rounded).includes('e') ? rounded.toFixed(2).replace(/\.?0+$/, '') : String(rounded);
+}
+function evalCalc(prev, op, curr) {
+  switch (op) {
+    case '+': return prev + curr;
+    case '-': return prev - curr;
+    case '×': return prev * curr;
+    case '/': return curr !== 0 ? prev / curr : 0;
+    default: return curr;
+  }
+}
 
 function press(k) {
-  const $enter = $('#enter');
-  const $equals = $('#equals');
-  
+  if (!draft) return;
+
   if (k === 'ac') {
-    firstOperand = null; operator = null; secondOperand = null; equationEntered = false;
-    draft.amt = '0';
-    $equals.textContent = '=';
-    $enter.disabled = true;
+    resetCalc();
+    draft.amt = '';
     renderSheet();
     return;
   }
-  
+
+  if (k === 'del') {
+    if (calcWait) return;
+    let a = draft.amt || '';
+    a = a.slice(0, -1);
+    if (a === '-' || a === '0') a = '';
+    draft.amt = a;
+    renderSheet();
+    return;
+  }
+
   if (k === '%') {
-    if (draft.amt && draft.amt !== '0') {
-      draft.amt = String(Number(draft.amt) / 100);
+    const curr = parseFloat(draft.amt || '0') || 0;
+    const val = (calcOp !== null && calcPrev !== null && !calcWait)
+      ? calcPrev * (curr / 100)
+      : curr / 100;
+    draft.amt = val === 0 ? '' : fmtCalc(val);
+    calcWait = false;
+    renderSheet();
+    return;
+  }
+
+  if (k === '.') {
+    if (calcWait) {
+      draft.amt = '0.';
+      calcWait = false;
+    } else if (!draft.amt.includes('.')) {
+      draft.amt = (draft.amt || '0') + '.';
     }
     renderSheet();
     return;
   }
-  
-  if (k === 'del') {
-    let a = draft.amt;
-    a = a.slice(0, -1);
-    draft.amt = a || '0';
-    renderSheet();
-    return;
-  }
-  
-  if (k === '.') {
-    if (draft.amt.includes('.')) return;
-    draft.amt = (draft.amt || '0') + '.';
-    renderSheet();
-    return;
-  }
-  
+
   if (k === '=') {
-    if (operator && firstOperand !== null && draft.amt) {
-      const prev = parseFloat(firstOperand);
-      const current = parseFloat(draft.amt);
-      let result;
-      switch (operator) {
-        case '+': result = prev + current; break;
-        case '-': result = prev - current; break;
-        case '×': result = prev * current; break;
-        case '/': result = current !== 0 ? prev / current : 0; break;
-        default: result = current;
-      }
-      draft.amt = String(result);
-      $enter.textContent = 'Enter';
-      $enter.disabled = false;
-      operator = null; firstOperand = null; secondOperand = null;
-      equationEntered = true;
+    if (calcOp !== null && calcPrev !== null) {
+      const curr = parseFloat(draft.amt || '0') || 0;
+      const res = evalCalc(calcPrev, calcOp, curr);
+      draft.amt = res === 0 ? '' : fmtCalc(res);
+      calcOp = null;
+      calcPrev = null;
+      calcWait = true;
       renderSheet();
     }
     return;
   }
-  
-  // Operator keys: /, ×, -, +
-  const operatorMap = { '/': '/', '×': '×', '-': '-', '+': '+' };
-  if (operatorMap[k]) {
-    if (firstOperand === null) {
-      firstOperand = draft.amt;
-    } else if (!equationEntered) {
-      const current = parseFloat(draft.amt);
-      const prev = parseFloat(firstOperand);
-      let result;
-      switch (operator) {
-        case '+': result = prev + current; break;
-        case '-': result = prev - current; break;
-        case '×': result = prev * current; break;
-        case '/': result = current !== 0 ? prev / current : 0; break;
-      }
-      draft.amt = String(result);
-      firstOperand = String(result);
+
+  const op = k === 'x' ? '×' : k;
+  if (op === '/' || op === '×' || op === '-' || op === '+') {
+    const curr = parseFloat(draft.amt || '0') || 0;
+    if (calcOp !== null && calcPrev !== null && !calcWait) {
+      const res = evalCalc(calcPrev, calcOp, curr);
+      draft.amt = res === 0 ? '' : fmtCalc(res);
+      calcPrev = res;
+    } else {
+      calcPrev = curr;
     }
-    operator = operatorMap[k];
-    secondOperand = null;
-    equationEntered = false;
-    $equals.textContent = '=';
-    $enter.disabled = false;
+    calcOp = op;
+    calcWait = true;
     renderSheet();
     return;
   }
-  
-  // Number keys 0-9
+
   if (/^[0-9]$/.test(k)) {
-    if (draft.amt === '0' || equationEntered) {
-      draft.amt = k;
-    } else {
-      draft.amt = draft.amt + k;
-      if (draft.amt.length > 10) draft.amt = draft.amt.slice(0, 10);
+    if (calcWait) {
+      draft.amt = k === '0' ? '' : k;
+      calcWait = false;
+    } else if (!draft.amt || draft.amt === '0') {
+      draft.amt = k === '0' ? '' : k;
+    } else if (draft.amt.length < 10) {
+      draft.amt += k;
     }
-    equationEntered = false;
-    $enter.disabled = false;
     renderSheet();
-    return;
   }
 }
 
@@ -533,11 +542,12 @@ $('#pad').addEventListener('click', e => {
   press(k.dataset.k);
 });
 const delKey = $('#delKey');
-delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; draft.amt = ''; renderSheet(); }, 450); });
+delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; if (!calcWait) { draft.amt = ''; renderSheet(); } }, 450); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => delKey.addEventListener(ev, () => clearTimeout(holdTimer)));
 
 /* Guardar / eliminar */
 $('#enter').onclick = () => {
+  if (calcOp !== null) { press('='); return; }
   const c = cents(); if (c <= 0) return;
   const rec = { id: draft.id || uid(), ts: draft.ts || Date.now(), type: draft.type, cents: c, note: draft.note.trim(), cat: draft.cat, date: draft.date, pay: draft.pay, wallet: draft.wallet };
   const i = S.records.findIndex(r => r.id === rec.id);
