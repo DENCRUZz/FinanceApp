@@ -57,8 +57,11 @@ svg{display:block}
 .row .mid{flex:1;min-width:0}
 .row .cat{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .sub{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .amt{flex:none;font-family:var(--num);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.row .right{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.row .amt{flex:none;font-family:var(--num);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.1}
 .row .amt.gasto{color:var(--red)} .row .amt.ingreso{color:var(--green)}
+.row .run{font-family:var(--num);font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1}
+.row .run.neg{color:var(--red);opacity:.8}
 
 /* ---------- Barra inferior ---------- */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -312,11 +315,14 @@ const signed = r => r.type === 'gasto' ? -r.cents : r.cents;
 let view = { date: today() };
 let lastToday = today();
 
-function rowHtml(r) {
+function rowHtml(r, bal) {
   const sub = r.note || '';
+  const right = bal !== undefined
+    ? `<div class="right"><div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div><div class="run${bal < 0 ? ' neg' : ''}">Bal. ${money(bal)}</div></div>`
+    : `<div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div>`;
   return `<button class="row" data-id="${r.id}"><i class="dot ${r.type}"></i>
     <div class="mid"><div class="cat">${esc(r.cat)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>
-    <div class="amt ${r.type}">${r.type === 'gasto' ? '-' : '+'}${money(r.cents)}</div></button>`;
+    ${right}</button>`;
 }
 
 function renderHome() {
@@ -337,7 +343,7 @@ function renderHome() {
   const tt = $('#toToday'); if (tt) tt.onclick = () => { view.date = today(); renderHome(); };
 
   $('#list').innerHTML = day.length
-    ? day.map(rowHtml).join('')
+    ? day.map(r => rowHtml(r)).join('')
     : `<div class="empty">Sin movimientos ${view.date === today() ? 'hoy' : 'este día'}.<br>Toca + para anotar el primero.</div>`;
 
   $('#pillTxt').textContent = pillName(view.date);
@@ -346,14 +352,21 @@ function renderHome() {
 
 /* ---------- Historial ---------- */
 function renderHist() {
+  const all = mine();
+  const balAfter = {};
+  let running = 0;
+  all.slice()
+    .sort((a, b) => a.date === b.date ? a.ts - b.ts : (a.date < b.date ? -1 : 1))
+    .forEach(r => { running += signed(r); balAfter[r.id] = running; });
+
   const byDay = {};
-  mine().forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+  all.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
   $('#hist h2').textContent = 'Historial · ' + wname();
   const days = Object.keys(byDay).sort().reverse();
   $('#histList').innerHTML = days.length ? days.map(d => {
     const rs = byDay[d].sort((a, b) => b.ts - a.ts);
     const net = rs.reduce((a, r) => a + signed(r), 0);
-    return `<button class="dayhead" data-day="${d}"><span class="d">${dayName(d)}</span><span class="t ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}">${net > 0 ? '+' : ''}${money(net)}</span></button>${rs.map(rowHtml).join('')}`;
+    return `<button class="dayhead" data-day="${d}"><span class="d">${dayName(d)}</span><span class="t ${net > 0 ? 'pos' : net < 0 ? 'neg' : ''}">${net > 0 ? '+' : ''}${money(net)}</span></button>${rs.map(r => rowHtml(r, balAfter[r.id])).join('')}`;
   }).join('') : '<div class="empty">Aún no hay movimientos.</div>';
 }
 const histOpen = () => $('#hist').classList.contains('on');
