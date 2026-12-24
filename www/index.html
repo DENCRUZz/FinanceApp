@@ -545,19 +545,6 @@ $('#enter').onclick = () => {
   S.lastCat = rec.cat; S.lastPay = rec.pay;
   save(); view.date = rec.date; closeSheet(); renderHome(); if (histOpen()) renderHist();
 };
-const delKey = $('#delKey');
-delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTimeout(() => { held = true; draft.amt = ''; renderSheet(); }, 450); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => delKey.addEventListener(ev, () => clearTimeout(holdTimer)));
-
-/* Guardar / eliminar */
-$('#enter').onclick = () => {
-  const c = cents(); if (c <= 0) return;
-  const rec = { id: draft.id || uid(), ts: draft.ts || Date.now(), type: draft.type, cents: c, note: draft.note.trim(), cat: draft.cat, date: draft.date, pay: draft.pay };
-  const i = S.records.findIndex(r => r.id === rec.id);
-  if (i >= 0) S.records[i] = rec; else S.records.push(rec);
-  S.lastCat = rec.cat; S.lastPay = rec.pay;
-  save(); view.date = rec.date; closeSheet(); renderHome(); if (histOpen()) renderHist();
-};
 let delArmed = false;
 $('#delBtn').onclick = () => {
   if (!delArmed) { delArmed = true; $('#delBtn').textContent = 'Toca otra vez para eliminar'; setTimeout(() => { delArmed = false; $('#delBtn').textContent = 'Eliminar'; }, 2500); return; }
