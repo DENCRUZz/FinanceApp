@@ -1,8 +1,7 @@
-<<<<<<< Updated upstream
-const V = 'gastos-v4';
-=======
 const V = 'gastos-v6';
->>>>>>> Stashed changes
+=======
+const V = 'gastos-v5';
+>>>>>>> 5bdbd3c89ba806c6cda17222aa8b86dbe7ee3dab
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
