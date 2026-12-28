@@ -169,9 +169,9 @@ svg{display:block}
 .dlg .s{background:var(--surface);box-shadow:0 0 0 1px var(--line) inset}
 .dlg .rm{width:100%;margin-top:6px;height:42px;border:0;background:none;color:var(--red);font-weight:600;font-size:15px}
 
-/* ---------- Tabs (Home / Presupuestos) ---------- */
-.tabs{display:flex;justify-content:center;gap:32px;border-bottom:1px solid var(--line);margin:0 20px;flex:none}
-.tab{position:relative;border:0;background:none;padding:10px 4px 12px;font-size:15px;font-weight:600;color:var(--muted);transition:color .18s}
+/* ---------- Tabs (Home / Presupuestos / Metas) ---------- */
+.tabs{display:flex;justify-content:center;gap:24px;border-bottom:1px solid var(--line);margin:0 20px;flex:none}
+.tab{position:relative;border:0;background:none;padding:10px 4px 12px;font-size:15px;font-weight:600;color:var(--muted);transition:color .18s;white-space:nowrap}
 .tab.on{color:var(--ink)}
 .tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:2px;background:var(--ink);transform:scaleX(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .tab.on::after{transform:scaleX(1)}
@@ -210,6 +210,45 @@ svg{display:block}
   color:var(--ink);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
 .badd-inline:active{background:var(--line)}
 
+/* ---------- Metas ---------- */
+.goals-view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(120px + env(safe-area-inset-bottom))}
+.gcard{width:100%;border:1px solid var(--line);border-radius:22px;background:var(--surface);padding:16px;
+  margin-bottom:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gcard-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gcard-name{font-size:17px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard-done{font-size:12px;font-weight:600;color:var(--green);background:rgba(31,157,107,.12);padding:3px 9px;border-radius:999px;flex:none}
+.gring{position:relative;width:168px;height:168px;display:grid;place-items:center}
+.gring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.gring .track{fill:none;stroke:var(--line);stroke-width:11}
+.gring .prog{fill:none;stroke:var(--green);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .35s cubic-bezier(.2,.8,.2,1)}
+.gring-center{position:relative;z-index:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 16px}
+.gring-pct{font-family:var(--num);font-size:40px;font-weight:700;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.gring-sub{font-family:var(--num);font-size:12px;font-weight:600;color:var(--muted);line-height:1.25;font-variant-numeric:tabular-nums}
+.gcard-acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gcard-acts button{height:44px;border-radius:14px;border:0;font-size:15px;font-weight:700;transition:transform .08s,opacity .15s}
+.gcard-acts button:active{transform:scale(.97)}
+.gcard-acts .gdep{background:var(--green);color:#fff}
+.gcard-acts .gwdr{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset}
+.gcard-acts .gwdr:disabled{opacity:.4;transform:none}
+
+/* Detalle / historial de presupuesto */
+.bhist-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 12px}
+.bhist-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.bhist-box .l{font-size:11px;color:var(--muted);font-weight:600}
+.bhist-box .v{font-family:var(--num);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.bhist-box .v.pos{color:var(--green)} .bhist-box .v.neg{color:var(--red)}
+
+/* Campo numérico que abre la calculadora */
+.amt-pick{width:100%;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface);
+  padding:0 16px;font-family:var(--num);font-size:19px;font-weight:700;text-align:left;color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
+.amt-pick.empty{color:var(--muted);font-weight:500}
+.amt-pick .hint{font-family:var(--txt);font-size:12px;font-weight:600;color:var(--muted)}
+.scrim.over-dlg{z-index:40}
+.sheet.over-dlg{z-index:41}
+.amtblock.neutral{background:var(--ink);color:var(--ink-inv)}
+.calc-header.single{grid-template-columns:1fr}
+
 /* Selector opcional de presupuesto en modal */
 .budget-row{margin-bottom:8px}
 .budget-row .cell{height:46px;width:100%}
@@ -241,10 +280,12 @@ svg{display:block}
   <div class="tabs" role="tablist">
     <button class="tab on" data-tab="home" role="tab" aria-selected="true" type="button">Home</button>
     <button class="tab" data-tab="budgets" role="tab" aria-selected="false" type="button">Presupuestos</button>
+    <button class="tab" data-tab="goals" role="tab" aria-selected="false" type="button">Metas</button>
   </div>
   <div class="daybar" id="daybar"></div>
   <div class="list" id="list"></div>
   <div class="budgets-view" id="budgetsView" hidden></div>
+  <div class="goals-view" id="goalsView" hidden></div>
 
   <nav class="bar">
     <button class="circle" id="btnHist" aria-label="Historial"></button>
@@ -258,6 +299,11 @@ svg{display:block}
   <div class="scroll" id="histList"></div>
 </section>
 
+<section class="hist" id="bHist" aria-label="Movimientos del presupuesto">
+  <header><button class="back" id="bHistBack" aria-label="Volver"></button><h2 id="bHistTitle">Presupuesto</h2></header>
+  <div class="scroll" id="bHistList"></div>
+</section>
+
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" aria-label="Nuevo movimiento">
   <div class="grab"><button class="del" id="delBtn" hidden>Eliminar</button></div>
@@ -266,9 +312,9 @@ svg{display:block}
     <span class="top"><span class="t" id="amtType">Gasto</span><span class="expr" id="amtExpr"></span></span><span class="a" id="amtVal"><span class="cur">$</span>0</span>
   </button>
   <!-- Categoría y fecha arriba de la calculadora -->
-  <div class="calc-header">
+  <div class="calc-header" id="calcHeader">
     <button class="cell" id="catBtn" type="button"><span class="l">Categoría</span><span class="v"><span id="catTxt">Comida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></button>
-    <div class="cell"><span class="l">Fecha</span><span class="v"><span id="dateTxt">Hoy</span></span><input type="date" id="draftDate" aria-label="Fecha del movimiento"></div>
+    <div class="cell" id="dateCell"><span class="l">Fecha</span><span class="v"><span id="dateTxt">Hoy</span></span><input type="date" id="draftDate" aria-label="Fecha del movimiento"></div>
   </div>
   <div class="budget-row" id="budgetRow" hidden>
     <div class="cell"><span class="l">Presupuesto</span><span class="v"><span id="budgetTxt">Ninguno</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span><select id="draftBudget" aria-label="Presupuesto del movimiento"></select></div>
@@ -325,8 +371,8 @@ svg{display:block}
     <input id="bName" placeholder="Ej. Ahorros, Fitness, Comida" maxlength="24" autocomplete="off" enterkeyhint="next">
   </div>
   <div class="field">
-    <label for="bAmt">Cantidad asignada</label>
-    <input id="bAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" autocomplete="off" enterkeyhint="done">
+    <label for="bAmtBtn">Cantidad asignada</label>
+    <button class="amt-pick empty" id="bAmtBtn" type="button"><span id="bAmtTxt">$0.00</span><span class="hint">Calculadora</span></button>
   </div>
   <div class="field">
     <label for="bCat">Categoría vinculada (opcional)</label>
@@ -334,6 +380,19 @@ svg{display:block}
   </div>
   <div class="acts"><button class="s" id="bCancel" type="button">Cancelar</button><button class="p" id="bSave" type="button">Crear</button></div>
   <button class="rm" id="bRm" type="button" hidden>Eliminar presupuesto</button>
+</section>
+<section class="dlg" id="gDlg" aria-label="Meta">
+  <h3 id="gTitle">Nueva meta</h3>
+  <div class="field">
+    <label for="gName">Nombre</label>
+    <input id="gName" placeholder="Ej. Viaje, Fondo de emergencia" maxlength="24" autocomplete="off" enterkeyhint="done">
+  </div>
+  <div class="field">
+    <label for="gAmtBtn">Objetivo</label>
+    <button class="amt-pick empty" id="gAmtBtn" type="button"><span id="gAmtTxt">$0.00</span><span class="hint">Calculadora</span></button>
+  </div>
+  <div class="acts"><button class="s" id="gCancel" type="button">Cancelar</button><button class="p" id="gSave" type="button">Crear</button></div>
+  <button class="rm" id="gRm" type="button" hidden>Eliminar meta</button>
 </section>
 
 <script>
@@ -349,12 +408,13 @@ $('#btnHist').innerHTML = svg('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h
 $('#btnAdd').innerHTML = svg('<path d="M12 5v14M5 12h14"/>', 28, 2.6);
 $('#wAdd').innerHTML = svg('<path d="M12 5v14M5 12h14"/>', 20, 2.6);
 $('#histBack').innerHTML = svg('<path d="m15 5-7 7 7 7"/>', 26, 2.4);
+$('#bHistBack').innerHTML = svg('<path d="m15 5-7 7 7 7"/>', 26, 2.4);
 $('#delKey').innerHTML = svg('<path d="M21 5H9l-6 7 6 7h12z"/><path d="m13 9.5 5 5M18 9.5l-5 5"/>', 26, 2);
 $('#catClose').innerHTML = svg('<path d="M6 6l12 12M18 6 6 18"/>', 18, 2.4);
 $('#addOpen').innerHTML = svg('<path d="M12 5v14M5 12h14"/>', 18, 2.6) + '<span>Nueva categoría</span>';
 
 /* ---------- Datos (todo en el dispositivo) ---------- */
-let S = { records: [], cats: DEF_CATS.slice(), lastCat: 'Comida', lastPay: 'efectivo', wallets: [], wallet: null, budgets: [] };
+let S = { records: [], cats: DEF_CATS.slice(), lastCat: 'Comida', lastPay: 'efectivo', wallets: [], wallet: null, budgets: [], goals: [] };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) { const p = JSON.parse(raw); S = Object.assign(S, p); }
@@ -365,6 +425,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
   if (!Array.isArray(S.wallets) || !S.wallets.length) S.wallets = [{ id: 'w1', name: 'Cartera 1' }];
   if (!S.wallets.some(w => w.id === S.wallet)) S.wallet = S.wallets[0].id;
   if (!Array.isArray(S.budgets)) S.budgets = [];
+  if (!Array.isArray(S.goals)) S.goals = [];
+  S.goals.forEach(g => { if (!Array.isArray(g.moves)) g.moves = []; });
   S.records.forEach(r => { if (!S.wallets.some(w => w.id === r.wallet)) r.wallet = S.wallets[0].id; });
   save();
 })();
@@ -393,6 +455,8 @@ let view = { date: today() };
 let lastToday = today();
 let activeTab = 'home';
 let bEditMode = false;
+let gEditMode = false;
+let openBudgetHistId = null;
 
 function rowHtml(r, bal) {
   const sub = r.note || '';
@@ -428,6 +492,7 @@ function renderHome() {
   $('#pillTxt').textContent = pillName(view.date);
   $('#viewDate').value = view.date;
   renderBudgets();
+  renderGoals();
 }
 
 /* ---------- Historial ---------- */
@@ -470,14 +535,49 @@ let draft = null;
 function openSheet(id) {
   const rec = id && S.records.find(r => r.id === id);
   if (rec) {
-    draft = { id: rec.id, ts: rec.ts, type: rec.type, amt: (rec.cents / 100).toFixed(2).replace(/\.?0+$/, ''), note: rec.note, cat: rec.cat, date: rec.date, pay: rec.pay, wallet: rec.wallet, budget: rec.budget || '' };
+    draft = { mode: 'record', id: rec.id, ts: rec.ts, type: rec.type, amt: (rec.cents / 100).toFixed(2).replace(/\.?0+$/, ''), note: rec.note, cat: rec.cat, date: rec.date, pay: rec.pay, wallet: rec.wallet, budget: rec.budget || '' };
     if (!S.cats.includes(rec.cat)) S.cats.push(rec.cat);
   } else {
-    draft = { id: null, type: 'gasto', amt: '', note: '', cat: S.cats.includes(S.lastCat) ? S.lastCat : S.cats[0], date: view.date, pay: S.lastPay || 'efectivo', wallet: S.wallet, budget: '' };
+    draft = { mode: 'record', id: null, type: 'gasto', amt: '', note: '', cat: S.cats.includes(S.lastCat) ? S.lastCat : S.cats[0], date: view.date, pay: S.lastPay || 'efectivo', wallet: S.wallet, budget: '' };
   }
   $('#note').value = draft.note;
   $('#delBtn').hidden = !rec;
   $('#delBtn').textContent = 'Eliminar';
+  $('#scrim').classList.remove('over-dlg');
+  $('#sheet').classList.remove('over-dlg');
+  resetCalc();
+  closeCats();
+  renderSheet();
+  $('#scrim').classList.add('on');
+  $('#sheet').classList.add('on');
+}
+function openGoalSheet(goalId, action) {
+  const g = S.goals.find(x => x.id === goalId);
+  if (!g) return;
+  const saved = goalSaved(g);
+  const type = action === 'retiro' && saved > 0 ? 'retiro' : 'abono';
+  draft = { mode: 'goal', goalId: g.id, goalName: g.name, type, amt: '', note: '', date: view.date };
+  $('#note').value = '';
+  $('#delBtn').hidden = true;
+  $('#scrim').classList.remove('over-dlg');
+  $('#sheet').classList.remove('over-dlg');
+  resetCalc();
+  closeCats();
+  renderSheet();
+  $('#scrim').classList.add('on');
+  $('#sheet').classList.add('on');
+}
+function openAmtSheet(opts) {
+  // opts: { label, cents, onDone }
+  draft = {
+    mode: 'amt',
+    label: opts.label || 'Cantidad',
+    amt: opts.cents > 0 ? (opts.cents / 100).toFixed(2).replace(/\.?0+$/, '') : '',
+    onDone: opts.onDone
+  };
+  $('#delBtn').hidden = true;
+  $('#scrim').classList.add('over-dlg');
+  $('#sheet').classList.add('over-dlg');
   resetCalc();
   closeCats();
   renderSheet();
@@ -486,8 +586,8 @@ function openSheet(id) {
 }
 function closeSheet() {
   $('#note').blur(); closeCats(); resetCalc();
-  $('#scrim').classList.remove('on');
-  $('#sheet').classList.remove('on');
+  $('#scrim').classList.remove('on', 'over-dlg');
+  $('#sheet').classList.remove('on', 'over-dlg');
   draft = null;
 }
 const cents = () => Math.round(parseFloat(draft.amt || '0') * 100) || 0;
@@ -509,19 +609,55 @@ function fmtAmtHtml(a) {
 }
 const opSym = op => ({ '/': '÷', '×': '×', '-': '−', '+': '+' }[op] || op);
 function renderSheet() {
+  const mode = draft.mode || 'record';
+  const isRec = mode === 'record';
+  const isGoal = mode === 'goal';
+  const isAmt = mode === 'amt';
   const hasOp = calcOp !== null;
   const b = $('#amtBlock');
-  b.className = 'amtblock ' + draft.type + (hasOp ? ' calc-active' : '');
-  $('#amtType').textContent = draft.type === 'gasto' ? 'Gasto' : 'Ingreso';
-  $('#amtExpr').textContent = hasOp
-    ? `${fmtNum(fmtCalc(calcPrev))} ${opSym(calcOp)}${calcWait ? '' : ' ' + fmtNum(draft.amt)}`
-    : '';
-  $('#amtVal').innerHTML = fmtAmtHtml(draft.amt);
-  $('#catTxt').textContent = draft.cat;
-  $('#dateTxt').textContent = pillName(draft.date);
-  $('#draftDate').value = draft.date;
 
-  const showBudget = draft.type === 'gasto' && S.budgets.length > 0;
+  $('#note').hidden = isAmt;
+  $('#note').placeholder = isGoal ? 'Nota del abono (opcional)' : 'Notas';
+  $('#calcHeader').hidden = isAmt;
+  $('#calcHeader').classList.toggle('single', isGoal);
+  $('#catBtn').hidden = isGoal;
+
+  let blockCls = 'amtblock ';
+  let typeLabel = '';
+  let exprText = hasOp ? `${fmtNum(fmtCalc(calcPrev))} ${opSym(calcOp)}${calcWait ? '' : ' ' + fmtNum(draft.amt)}` : '';
+  let overWithdraw = false;
+
+  if (isAmt) {
+    blockCls += 'neutral';
+    typeLabel = draft.label;
+  } else if (isGoal) {
+    const g = S.goals.find(x => x.id === draft.goalId);
+    const saved = g ? goalSaved(g) : 0;
+    blockCls += draft.type === 'abono' ? 'ingreso' : 'gasto';
+    typeLabel = `${draft.type === 'abono' ? 'Abonar' : 'Retirar'} · ${draft.goalName}`;
+    if (draft.type === 'retiro' && !hasOp) {
+      exprText = `Disponible ${money(saved)}`;
+      if (cents() > saved) overWithdraw = true;
+    }
+  } else {
+    blockCls += draft.type;
+    typeLabel = draft.type === 'gasto' ? 'Gasto' : 'Ingreso';
+  }
+  b.className = blockCls + (hasOp ? ' calc-active' : '');
+  $('#amtType').textContent = typeLabel;
+  $('#amtExpr').textContent = exprText;
+  $('#amtVal').innerHTML = fmtAmtHtml(draft.amt);
+
+  if (isRec) {
+    $('#catTxt').textContent = draft.cat;
+    $('#dateTxt').textContent = pillName(draft.date);
+    $('#draftDate').value = draft.date;
+  } else if (isGoal) {
+    $('#dateTxt').textContent = pillName(draft.date);
+    $('#draftDate').value = draft.date;
+  }
+
+  const showBudget = isRec && draft.type === 'gasto' && S.budgets.length > 0;
   $('#budgetRow').hidden = !showBudget;
   if (showBudget) {
     const linked = S.budgets.find(b => b.cat && b.cat === draft.cat);
@@ -539,7 +675,7 @@ function renderSheet() {
   const btn = $('#enter');
   btn.textContent = hasOp ? '=' : 'Enter';
   btn.classList.toggle('is-eq', hasOp);
-  btn.disabled = hasOp ? false : cents() <= 0;
+  btn.disabled = hasOp ? false : (cents() <= 0 || overWithdraw);
 
   document.querySelectorAll('#pad .k.op').forEach(el => {
     el.classList.toggle('active', hasOp && calcWait && el.dataset.k === calcOp);
@@ -548,7 +684,15 @@ function renderSheet() {
 
 $('#btnAdd').onclick = () => openSheet();
 $('#scrim').onclick = closeSheet;
-$('#amtBlock').onclick = () => { draft.type = draft.type === 'gasto' ? 'ingreso' : 'gasto'; renderSheet(); };
+$('#amtBlock').onclick = () => {
+  if (!draft || draft.mode === 'amt') return;
+  if (draft.mode === 'goal') {
+    draft.type = draft.type === 'abono' ? 'retiro' : 'abono';
+  } else {
+    draft.type = draft.type === 'gasto' ? 'ingreso' : 'gasto';
+  }
+  renderSheet();
+};
 $('#note').addEventListener('input', e => { draft.note = e.target.value; });
 $('#note').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#draftDate').addEventListener('click', e => openPicker(e.target));
@@ -669,21 +813,43 @@ delKey.addEventListener('pointerdown', () => { held = false; holdTimer = setTime
 
 /* Guardar / eliminar */
 $('#enter').onclick = () => {
+  if (!draft) return;
   if (calcOp !== null) { press('='); return; }
   const c = cents(); if (c <= 0) return;
+
+  if (draft.mode === 'amt') {
+    const cb = draft.onDone;
+    closeSheet();
+    if (cb) cb(c);
+    return;
+  }
+
+  if (draft.mode === 'goal') {
+    const g = S.goals.find(x => x.id === draft.goalId);
+    if (!g) return closeSheet();
+    if (draft.type === 'retiro' && c > goalSaved(g)) return;
+    g.moves.push({ id: uid(), ts: Date.now(), date: draft.date, type: draft.type, cents: c, note: (draft.note || '').trim() });
+    save(); closeSheet(); renderBudgets(); renderGoals();
+    return;
+  }
+
   const rec = { id: draft.id || uid(), ts: draft.ts || Date.now(), type: draft.type, cents: c, note: draft.note.trim(), cat: draft.cat, date: draft.date, pay: draft.pay, wallet: draft.wallet };
   if (draft.type === 'gasto' && draft.budget) rec.budget = draft.budget;
   const i = S.records.findIndex(r => r.id === rec.id);
   if (i >= 0) S.records[i] = rec; else S.records.push(rec);
   S.lastCat = rec.cat; S.lastPay = rec.pay;
-  save(); view.date = rec.date; closeSheet(); renderHome(); if (histOpen()) renderHist();
+  save(); view.date = rec.date; closeSheet(); renderHome();
+  if (histOpen()) renderHist();
+  if (bHistOpen()) renderBudgetHist();
 };
 let delArmed = false;
 $('#delBtn').onclick = () => {
   if (!delArmed) { delArmed = true; $('#delBtn').textContent = 'Toca otra vez para eliminar'; setTimeout(() => { delArmed = false; $('#delBtn').textContent = 'Eliminar'; }, 2500); return; }
   delArmed = false;
   S.records = S.records.filter(r => r.id !== draft.id);
-  save(); closeSheet(); renderHome(); if (histOpen()) renderHist();
+  save(); closeSheet(); renderHome();
+  if (histOpen()) renderHist();
+  if (bHistOpen()) renderBudgetHist();
 };
 
 /* ---------- Categorías ---------- */
@@ -746,7 +912,7 @@ function openWDlg(id) {
   setTimeout(() => $('#wName').focus(), 220);
 }
 function closeWDlg() { $('#wName').blur(); $('#scrim2').classList.remove('on'); $('#wDlg').classList.remove('on'); }
-function closeDlgs() { closeWDlg(); closeBDlg(); }
+function closeDlgs() { closeWDlg(); closeBDlg(); closeGDlg(); }
 function saveWallet() {
   const name = $('#wName').value.trim().replace(/\s+/g, ' ');
   if (!name) return closeWDlg();
@@ -776,6 +942,7 @@ $('#wRm').onclick = () => {
 function switchTab(tab) {
   activeTab = tab;
   if (tab !== 'budgets') bEditMode = false;
+  if (tab !== 'goals') gEditMode = false;
   document.querySelectorAll('.tab').forEach(t => {
     const on = t.dataset.tab === tab;
     t.classList.toggle('on', on);
@@ -784,25 +951,35 @@ function switchTab(tab) {
   $('#daybar').hidden = tab !== 'home';
   $('#list').hidden = tab !== 'home';
   $('#budgetsView').hidden = tab !== 'budgets';
+  $('#goalsView').hidden = tab !== 'goals';
   if (tab === 'budgets') renderBudgets();
+  if (tab === 'goals') renderGoals();
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
 /* ---------- Presupuestos globales ---------- */
+function goalSaved(g) {
+  return (g.moves || []).reduce((a, m) => a + (m.type === 'retiro' ? -m.cents : m.cents), 0);
+}
+function totalGoalsSaved() {
+  return S.goals.reduce((a, g) => a + Math.max(0, goalSaved(g)), 0);
+}
 function budgetStats() {
   const validIds = new Set(S.budgets.map(b => b.id));
   const byCat = {};
   S.budgets.forEach(b => { if (b.cat && !byCat[b.cat]) byCat[b.cat] = b.id; });
   const spent = {};
-  S.budgets.forEach(b => spent[b.id] = 0);
+  const recordsByBudget = {};
+  S.budgets.forEach(b => { spent[b.id] = 0; recordsByBudget[b.id] = []; });
   S.records.forEach(r => {
     if (r.type !== 'gasto') return;
     const bid = (r.budget && validIds.has(r.budget)) ? r.budget : (byCat[r.cat] || null);
-    if (bid) spent[bid] += r.cents;
+    if (bid) { spent[bid] += r.cents; recordsByBudget[bid].push(r); }
   });
   const totalBal = S.records.reduce((a, r) => a + signed(r), 0);
   const reserved = S.budgets.reduce((a, b) => a + Math.max(0, b.cents - (spent[b.id] || 0)), 0);
-  return { spent, totalBal, unassigned: totalBal - reserved };
+  const savedInGoals = totalGoalsSaved();
+  return { spent, recordsByBudget, totalBal, reserved, savedInGoals, unassigned: totalBal - reserved - savedInGoals };
 }
 function renderBudgets() {
   const el = $('#budgetsView');
@@ -810,7 +987,7 @@ function renderBudgets() {
   const { spent, totalBal, unassigned } = budgetStats();
   const hasBudgets = S.budgets.length > 0;
   if (!hasBudgets) bEditMode = false;
-  const actionLabel = hasBudgets ? (bEditMode ? 'Listo' : 'Editar') : 'Nuevo presupuesto';
+  const actionLabel = hasBudgets ? (bEditMode ? 'Listo' : 'Editar') : '';
   const cards = hasBudgets ? S.budgets.map(b => {
     const sp = spent[b.id] || 0;
     const rem = b.cents - sp;
@@ -836,24 +1013,18 @@ function renderBudgets() {
     </div>`;
   }).join('') : `<div class="empty">Aún no tienes presupuestos.<br>Toca "Nuevo presupuesto" para asignar tu dinero.</div>`;
 
-  const addMore = hasBudgets && bEditMode
-    ? `<button class="badd-inline" id="bAddInline" type="button">+ Nuevo presupuesto</button>`
-    : '';
+  const addBtn = `<button class="badd-inline" id="bAddInline" type="button">+ Nuevo presupuesto</button>`;
 
   el.innerHTML = `<div class="unassigned">
       <div class="u-l"><span class="u-t">Sin asignar</span><span class="u-s">Todas las carteras · Total ${money(totalBal)}</span></div>
       <div class="u-v${unassigned < 0 ? ' neg' : ''}">${money(unassigned)}</div>
     </div>
-    <div class="bhead"><h3>Presupuestos</h3><button class="bact" id="bHeaderAct" type="button">${actionLabel}</button></div>
-    ${cards}${addMore}`;
+    <div class="bhead"><h3>Presupuestos</h3>${actionLabel ? `<button class="bact" id="bHeaderAct" type="button">${actionLabel}</button>` : ''}</div>
+    ${cards}${addBtn}`;
 
-  $('#bHeaderAct').onclick = () => {
-    if (!S.budgets.length) return openBDlg(null);
-    bEditMode = !bEditMode;
-    renderBudgets();
-  };
-  const inlineAdd = $('#bAddInline');
-  if (inlineAdd) inlineAdd.onclick = () => openBDlg(null);
+  const hdrAct = $('#bHeaderAct');
+  if (hdrAct) hdrAct.onclick = () => { bEditMode = !bEditMode; renderBudgets(); };
+  $('#bAddInline').onclick = () => openBDlg(null);
 }
 $('#budgetsView').onclick = e => {
   const rmBtn = e.target.closest('[data-bdel]');
@@ -872,17 +1043,62 @@ $('#budgetsView').onclick = e => {
   const edBtn = e.target.closest('[data-bedit]');
   if (edBtn) { e.stopPropagation(); return openBDlg(edBtn.dataset.bedit); }
   const card = e.target.closest('.bcard');
-  if (card) openBDlg(card.dataset.bid);
+  if (!card) return;
+  if (bEditMode) openBDlg(card.dataset.bid);
+  else openBudgetHist(card.dataset.bid);
 };
 
-let bEdit = null, bDelArmed = false;
+/* ---------- Movimientos por presupuesto ---------- */
+const bHistOpen = () => $('#bHist').classList.contains('on');
+function openBudgetHist(id) {
+  openBudgetHistId = id;
+  renderBudgetHist();
+  $('#bHist').classList.add('on');
+}
+function renderBudgetHist() {
+  const b = S.budgets.find(x => x.id === openBudgetHistId);
+  if (!b) { $('#bHist').classList.remove('on'); return; }
+  const { spent, recordsByBudget } = budgetStats();
+  const sp = spent[b.id] || 0;
+  const rem = b.cents - sp;
+  const over = rem < 0;
+  $('#bHistTitle').textContent = b.name;
+  const list = recordsByBudget[b.id] || [];
+  const byDay = {};
+  list.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+  const days = Object.keys(byDay).sort().reverse();
+  const sumHtml = `<div class="bhist-sum">
+    <div class="bhist-box"><span class="l">Gastado</span><span class="v">${money(sp)}</span></div>
+    <div class="bhist-box"><span class="l">Asignado</span><span class="v">${money(b.cents)}</span></div>
+    <div class="bhist-box"><span class="l">${over ? 'Excedido' : 'Restante'}</span><span class="v ${over ? 'neg' : 'pos'}">${money(rem)}</span></div>
+  </div>`;
+  const rowsHtml = days.length ? days.map(d => {
+    const rs = byDay[d].sort((a, c) => c.ts - a.ts);
+    const total = rs.reduce((a, r) => a + r.cents, 0);
+    return `<div class="dayhead"><span class="d">${dayName(d)}</span><span class="t neg">-${money(total)}</span></div>${rs.map(r => rowHtml(r)).join('')}`;
+  }).join('') : `<div class="empty">Aún no hay movimientos en este presupuesto.</div>`;
+  $('#bHistList').innerHTML = sumHtml + rowsHtml;
+}
+$('#bHistBack').onclick = () => { $('#bHist').classList.remove('on'); openBudgetHistId = null; };
+$('#bHistList').onclick = e => {
+  const row = e.target.closest('.row');
+  if (row) openSheet(row.dataset.id);
+};
+
+let bEdit = null, bDelArmed = false, bAmtCents = 0;
+function updateBAmtBtn() {
+  const btn = $('#bAmtBtn');
+  $('#bAmtTxt').textContent = bAmtCents > 0 ? money(bAmtCents) : '$0.00';
+  btn.classList.toggle('empty', bAmtCents <= 0);
+}
 function openBDlg(id) {
   const b = id && S.budgets.find(x => x.id === id);
   bEdit = b ? b.id : null; bDelArmed = false;
+  bAmtCents = b ? b.cents : 0;
   $('#bTitle').textContent = b ? 'Editar presupuesto' : 'Nuevo presupuesto';
   $('#bSave').textContent = b ? 'Guardar' : 'Crear';
   $('#bName').value = b ? b.name : '';
-  $('#bAmt').value = b ? (b.cents / 100).toFixed(2).replace(/\.?0+$/, '') : '';
+  updateBAmtBtn();
   const cats = b && b.cat && !S.cats.includes(b.cat) ? [...S.cats, b.cat] : S.cats;
   $('#bCat').innerHTML = `<option value="">Ninguna</option>` +
     cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
@@ -892,30 +1108,36 @@ function openBDlg(id) {
   $('#scrim2').classList.add('on'); $('#bDlg').classList.add('on');
   setTimeout(() => $('#bName').focus(), 220);
 }
-function closeBDlg() { $('#bName').blur(); $('#bAmt').blur(); $('#scrim2').classList.remove('on'); $('#bDlg').classList.remove('on'); }
+function closeBDlg() { $('#bName').blur(); $('#scrim2').classList.remove('on'); $('#bDlg').classList.remove('on'); }
 function deleteBudget(id) {
   S.budgets = S.budgets.filter(x => x.id !== id);
   S.records.forEach(r => { if (r.budget === id) delete r.budget; });
   if (!S.budgets.length) bEditMode = false;
-  save(); renderBudgets();
+  save(); renderBudgets(); if (bHistOpen() && openBudgetHistId === id) { $('#bHist').classList.remove('on'); openBudgetHistId = null; }
 }
 function saveBudget() {
   const name = $('#bName').value.trim().replace(/\s+/g, ' ');
-  const amtCents = Math.round((parseFloat($('#bAmt').value) || 0) * 100);
   const cat = $('#bCat').value || null;
-  if (!name || amtCents <= 0) return;
+  if (!name || bAmtCents <= 0) return;
   if (bEdit) {
     const b = S.budgets.find(x => x.id === bEdit);
-    if (b) { b.name = name; b.cents = amtCents; b.cat = cat; }
+    if (b) { b.name = name; b.cents = bAmtCents; b.cat = cat; }
   } else {
-    S.budgets.push({ id: uid(), name, cents: amtCents, cat });
+    S.budgets.push({ id: uid(), name, cents: bAmtCents, cat });
   }
-  save(); closeBDlg(); renderBudgets();
+  save(); closeBDlg(); renderBudgets(); if (bHistOpen()) renderBudgetHist();
 }
+$('#bAmtBtn').onclick = () => {
+  $('#bName').blur();
+  openAmtSheet({
+    label: 'Cantidad asignada',
+    cents: bAmtCents,
+    onDone: c => { bAmtCents = c; updateBAmtBtn(); }
+  });
+};
 $('#bSave').onclick = saveBudget;
 $('#bCancel').onclick = closeBDlg;
-$('#bName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bAmt').focus(); });
-$('#bAmt').addEventListener('keydown', e => { if (e.key === 'Enter') saveBudget(); });
+$('#bName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bAmtBtn').click(); });
 $('#bRm').onclick = () => {
   if (!bDelArmed) {
     bDelArmed = true;
@@ -924,6 +1146,136 @@ $('#bRm').onclick = () => {
   }
   deleteBudget(bEdit);
   closeBDlg();
+};
+
+/* ---------- Metas de ahorro ---------- */
+function renderGoals() {
+  const el = $('#goalsView');
+  if (!el) return;
+  const { totalBal, unassigned } = budgetStats();
+  const hasGoals = S.goals.length > 0;
+  if (!hasGoals) gEditMode = false;
+  const actionLabel = hasGoals ? (gEditMode ? 'Listo' : 'Editar') : '';
+  const R = 74, C = 2 * Math.PI * R;
+
+  const cards = hasGoals ? S.goals.map(g => {
+    const saved = Math.max(0, goalSaved(g));
+    const pctRaw = g.targetCents > 0 ? Math.round((saved / g.targetCents) * 100) : 0;
+    const pctClamp = Math.min(100, Math.max(0, pctRaw));
+    const offset = C * (1 - pctClamp / 100);
+    const done = saved >= g.targetCents && g.targetCents > 0;
+    const editRow = gEditMode
+      ? `<div class="bcard-edit-acts" style="width:100%"><button type="button" data-gedit="${g.id}">Editar</button><button type="button" class="brm-btn" data-gdel="${g.id}">Quitar</button></div>`
+      : '';
+    return `<div class="gcard" data-gid="${g.id}">
+      <div class="gcard-head">
+        <div class="gcard-name">${esc(g.name)}</div>
+        ${done ? '<span class="gcard-done">Completada</span>' : ''}
+      </div>
+      <div class="gring">
+        <svg viewBox="0 0 168 168" width="168" height="168" aria-hidden="true">
+          <circle class="track" cx="84" cy="84" r="${R}"/>
+          <circle class="prog" cx="84" cy="84" r="${R}" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+        </svg>
+        <div class="gring-center">
+          <div class="gring-pct">${pctRaw}%</div>
+          <div class="gring-sub">${money(saved)}<br>de ${money(g.targetCents)}</div>
+        </div>
+      </div>
+      <div class="gcard-acts">
+        <button class="gdep" type="button" data-gdep="${g.id}">Abonar</button>
+        <button class="gwdr" type="button" data-gwdr="${g.id}"${saved <= 0 ? ' disabled' : ''}>Retirar</button>
+      </div>
+      ${editRow}
+    </div>`;
+  }).join('') : `<div class="empty">Aún no tienes metas de ahorro.<br>Toca "+ Nueva meta" para empezar a abonar.</div>`;
+
+  el.innerHTML = `<div class="unassigned">
+      <div class="u-l"><span class="u-t">Sin asignar</span><span class="u-s">Todas las carteras · Total ${money(totalBal)}</span></div>
+      <div class="u-v${unassigned < 0 ? ' neg' : ''}">${money(unassigned)}</div>
+    </div>
+    <div class="bhead"><h3>Metas</h3>${actionLabel ? `<button class="bact" id="gHeaderAct" type="button">${actionLabel}</button>` : ''}</div>
+    ${cards}<button class="badd-inline" id="gAddInline" type="button">+ Nueva meta</button>`;
+
+  const hdrAct = $('#gHeaderAct');
+  if (hdrAct) hdrAct.onclick = () => { gEditMode = !gEditMode; renderGoals(); };
+  $('#gAddInline').onclick = () => openGDlg(null);
+}
+$('#goalsView').onclick = e => {
+  const dep = e.target.closest('[data-gdep]');
+  if (dep) return openGoalSheet(dep.dataset.gdep, 'abono');
+  const wdr = e.target.closest('[data-gwdr]');
+  if (wdr) return openGoalSheet(wdr.dataset.gwdr, 'retiro');
+  const ed = e.target.closest('[data-gedit]');
+  if (ed) return openGDlg(ed.dataset.gedit);
+  const rm = e.target.closest('[data-gdel]');
+  if (rm) {
+    const id = rm.dataset.gdel;
+    if (rm.dataset.armed === '1') {
+      deleteGoal(id);
+    } else {
+      rm.dataset.armed = '1';
+      rm.textContent = '¿Seguro?';
+      setTimeout(() => { if (rm.isConnected) { rm.dataset.armed = ''; rm.textContent = 'Quitar'; } }, 2500);
+    }
+  }
+};
+
+let gEdit = null, gDelArmed = false, gAmtCents = 0;
+function updateGAmtBtn() {
+  const btn = $('#gAmtBtn');
+  $('#gAmtTxt').textContent = gAmtCents > 0 ? money(gAmtCents) : '$0.00';
+  btn.classList.toggle('empty', gAmtCents <= 0);
+}
+function openGDlg(id) {
+  const g = id && S.goals.find(x => x.id === id);
+  gEdit = g ? g.id : null; gDelArmed = false;
+  gAmtCents = g ? g.targetCents : 0;
+  $('#gTitle').textContent = g ? 'Editar meta' : 'Nueva meta';
+  $('#gSave').textContent = g ? 'Guardar' : 'Crear';
+  $('#gName').value = g ? g.name : '';
+  updateGAmtBtn();
+  $('#gRm').hidden = !g;
+  $('#gRm').textContent = 'Eliminar meta';
+  $('#scrim2').classList.add('on'); $('#gDlg').classList.add('on');
+  setTimeout(() => $('#gName').focus(), 220);
+}
+function closeGDlg() { $('#gName').blur(); $('#scrim2').classList.remove('on'); $('#gDlg').classList.remove('on'); }
+function deleteGoal(id) {
+  S.goals = S.goals.filter(x => x.id !== id);
+  if (!S.goals.length) gEditMode = false;
+  save(); renderBudgets(); renderGoals();
+}
+function saveGoal() {
+  const name = $('#gName').value.trim().replace(/\s+/g, ' ');
+  if (!name || gAmtCents <= 0) return;
+  if (gEdit) {
+    const g = S.goals.find(x => x.id === gEdit);
+    if (g) { g.name = name; g.targetCents = gAmtCents; }
+  } else {
+    S.goals.push({ id: uid(), name, targetCents: gAmtCents, moves: [] });
+  }
+  save(); closeGDlg(); renderBudgets(); renderGoals();
+}
+$('#gAmtBtn').onclick = () => {
+  $('#gName').blur();
+  openAmtSheet({
+    label: 'Objetivo de la meta',
+    cents: gAmtCents,
+    onDone: c => { gAmtCents = c; updateGAmtBtn(); }
+  });
+};
+$('#gSave').onclick = saveGoal;
+$('#gCancel').onclick = closeGDlg;
+$('#gName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gAmtBtn').click(); });
+$('#gRm').onclick = () => {
+  if (!gDelArmed) {
+    gDelArmed = true;
+    $('#gRm').textContent = 'Toca otra vez (regresa a Sin asignar)';
+    return;
+  }
+  deleteGoal(gEdit);
+  closeGDlg();
 };
 
 /* ---------- Arranque ---------- */
